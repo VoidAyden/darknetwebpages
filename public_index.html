@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Daily Darknet Info</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>
+        body { font-family: sans-serif; margin: 2em; background: #1a1a1a; color: #eee; }
+        .post { padding: 1em; margin-bottom: 2em; border: 1px solid #333; border-radius: 8px; background: #222;}
+        .post h2 { margin: 0 0 .5em 0; font-size: 1.3em; }
+        .date { font-size: .9em; color: #888;}
+    </style>
+</head>
+<body>
+    <h1>Daily Darknet Info</h1>
+    <div id="content">Loading...</div>
+    <script>
+        async function loadDarknetInfo() {
+            const res = await fetch('/api/darknet');
+            const data = await res.json();
+            const container = document.getElementById('content');
+            if (!data.length) {
+                container.textContent = 'No data available.';
+                return;
+            }
+            container.innerHTML = data.map(post => `
+                <div class="post">
+                    <h2>${post.title || 'Untitled'}</h2>
+                    <div class="date">${new Date(post.date || post.published_at).toLocaleString()}</div>
+                    <div>${post.summary || post.content || ''}</div>
+                    ${post.url ? `<a href="${post.url}" target="_blank">Read more</a>` : ''}
+                </div>
+            `).join('');
+        }
+        loadDarknetInfo();
+    </script>
+</body>
+</html>
